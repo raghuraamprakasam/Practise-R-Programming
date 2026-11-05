@@ -1,0 +1,80 @@
+---
+title: "MLRM"
+author: "Rgahuraam P (2648130)"
+date: "`r Sys.Date()`"
+output: word_document
+---
+```{r}
+# importing the dataset
+library(readxl)
+data <- read_excel("C:/Users/raghu/OneDrive/Desktop/STUDIES/Guithub + Practical college/practicals/R programming/Lab_3/MLR new.xlsx")
+head(data)
+```
+```{r}
+dim(data)
+```
+```{r}
+str(data)
+```
+```{r}
+summary(data)
+```
+```{r}
+# correlation matrix 
+library(Hmisc)
+data_cor <- data[,c("bp","age","weight","height")]
+# correlation matrix with p-value
+cor_result <- rcorr(as.matrix(data_cor))
+# correlation coefficients
+cor_result$r
+# p-values
+cor_result$P
+```
+```{r}
+# plots 
+pairs(data[1:4])
+```
+
+```{r}
+#R - squared 
+y <- data$bp
+x1 <- data$age
+x2 <- data$weight
+x3 <- data$height
+# case 1: model with one variable 
+slr <- lm(y~x1)
+summary(slr)
+slr2 <- lm(y~x2)
+summary(slr2)
+slr3 <- lm(y~x3)
+summary(slr3)
+
+# case 2: model woth two variables
+slr1 <- lm(y~x1+x2)
+summary(slr1)
+
+# case #3: model with more variables
+model <- lm(y~x1+x2+x3)
+summary(model)
+# for every 1 - year increase in age, predicted BP increases by approximately 0.923 units, holding all other variables constant.
+# for every 1 - unit increase in weight, predicted BP increases by approximately 0.143 units, holding all other variables constant.
+# for every 1cm increase in height, predicted BP increases by approximately 0.233 units, holding all other variables constant.
+```
+```{r}
+# confidence interval
+confint(model)
+
+```
+```{r}
+# prediction interval
+new_person <- data.frame(
+  x1 = 30,
+  x2 = 65,
+  x3 = 165
+)
+pred_interval = predict(model,new_person,
+                        interval="prediction",
+                        level=0.95)
+print(pred_interval)
+```
+

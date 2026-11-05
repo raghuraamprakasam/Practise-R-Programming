@@ -1,0 +1,40 @@
+---
+title: "practise_2"
+author: "Rgahuraam P (2648130)"
+date: "`r Sys.Date()`"
+output: word_document
+---
+
+```{r}
+head(mtcars)
+help(mtcars)
+```
+## VARIABLE SELECTION
+## FORWARD STEP WISE REGRESSION
+
+```{r}
+# variable selection (fitting the null model)
+fitstart <- lm(mpg ~ 1,data =mtcars)
+fitstart
+#forward stepwise regression
+fwd <- step(fitstart,
+            scope = formula(full),
+            direction = "forward")
+summary(fwd)
+```
+## BACKWARD SELECTION
+
+```{r}
+full <- lm(mpg~.,data=mtcars) #it takes all the variables
+full
+back <- step(full,
+             direction = "backward")
+summary(back)
+```
+## STEPWISE PROCESS
+```{r}
+step <- step(full,
+             direction = "both")
+summary(step)
+```
+

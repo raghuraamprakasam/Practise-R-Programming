@@ -1,0 +1,194 @@
+---
+title: "SLRM"
+author: "Raghuraam P"
+date: "2026-09-11"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(readxl)
+```
+```{r}
+library(readxl)
+reg_data <- read_excel("C:/Users/raghu/OneDrive/Desktop/STUDIES/Guithub + Practical college/practicals/SQL/Prcatise/reg analysis.xlsx")
+View(reg_data)
+data <- reg_data
+dim(data)
+
+```
+
+```{r}
+#100 obsv and 3 variables
+str(data)
+
+#student is a character variable, containing student identifiers
+#hours studied is a muneric variable
+#exam marks isa numeric variable
+x<-data$`Hours Studied` #independent
+y<-data$`Exam Marks` #dependent
+
+```
+```{r}
+#can exam marks be predicted based on the no of hours studied?
+cor(x,y) #0.94 indicated strong positive linear relationship
+```
+```{r}
+#scatterplot
+plot(x,y, main="Hours studied vs Exam marks", xlab="Hours studied", ylab="exam marks", pch=19)
+model=lm(y~x, data=data) #fitting the model
+abline(model, lwd=2, colour = "red") #regression line
+
+summary(model)
+
+```
+```{r}
+#when the no of hours studied is 0 hours, the predicted exam mark is approximately 26.90 marks
+#for every additional 1 hour of studying the predicted exam marks increases by approximately 6.83 marks on average
+```
+
+```{r}
+26.9020/1.3946 #t statistic of b0
+6.8274/0.2374 #t statistic of b1
+```
+```{r}
+#confidence interval
+confint(model) #95%
+confint(model, level=0.99)
+#95% confident that the true population intercept b0 and b1 lies between 24.13 and 29.67 marks
+```
+```{r}
+#in the context of our model, when hours studied=0, the popln mean exam
+```
+
+```{r}
+install.packages("lmtest")
+res <- model$residuals
+plot(fitted.values(model), res)
+library(lmtest)
+bptest(model)
+#since p value gretaer than 0.05 implies that there there is constant variance
+```
+
+
+```{r}
+#CASE 1: Constant error variance
+set.seed(123) #random fixed values
+n <- 100 #no of obsv
+x <- seq(1,20, length.out=n) #range: 1 to 20
+
+epsilon1 <- rnorm(n, mean=0, sd=3) #rnorm-values are from normal distn, mean=0 and standard deviation
+y1 <- 5 + 2*x + epsilon1 #y=bo+b1x+e
+
+data1 <- data.frame(x,y=y1) 
+model1 <- lm(y~x, data=data) #fitting the model
+
+#calculate residuals
+e1 <- residuals(model1)
+model1$residuals
+resid(model1)
+r1 <- rstandard(model1)
+rt1 <- rstudent(model1)
+
+plot(fitted(model1), e1, main="Ordinary residuals", xlab="Fitted values", ylab="Residuals", pch=19)
+abline(h=0, col="red", lwd=2)
+
+#bp test- constant variance
+library(lmtest)
+bptest(model)
+
+#shapiro wilk test- normality
+res <- model$residuals
+shapiro.test(res)
+qqnorm(res)
+qqline(res)
+#sine p>0.05 implies we fail to reject null hypotheisi, that is it follows normal distn
+#in the qq plot since the points lie closer to the straight line it implies that it follows normal distn
+
+#since the residuals are clusterd within the reg line or within the horizontal band it implies that there is constant variance in the model.
+
+```
+```{r}
+#CASE 2: Non constant error variance
+set.seed(456)
+epsilon2 <- rnorm(n, mean=0, sd=0.5*x) #non constant var
+y2 <- 5+2*x+epsilon2
+data2 <- data.frame(x, y=y2)
+model2 <- lm(y~x, data=data2)
+
+e2 <- residuals(model2)
+
+plot(fitted(model2), e2, main="Ordinary residuals", xlab="Fitted values", ylab="Residuals", pch=19)
+abline(h=0, col="red", lwd=2)
+
+#since the plot is following a funnel shape it has non constant variance present in the data
+```
+```{r}
+#CASE3: Non linear
+set.seed(789)
+epsilon3 <- rnorm(n, mean=0, sd=3*x) #non constant var
+y3 <- 5+2*x+ 0.5*x^2 + epsilon3
+data3 <- data.frame(x, y=y3)
+model3 <- lm(y~x, data=data3)
+summary(model3)
+library(lmtest)
+bptest(model3)
+
+e3 <- residuals(model3)
+
+#plot1: ordinary residulas
+plot(fitted(model3), e3, main="Ordinary residuals", xlab="Fitted values", ylab="Residuals", pch=19)
+abline(h=0, col="red", lwd=2)
+```
+```{r}
+#non normal condition
+epsilon2 <- rexp(n, rate = 1/3) - 3
+y2 <- 5 + 2*x + epsilon2
+
+data2 <- data.frame(x, y = y2)
+model2 <- lm(y ~ x, data = data2)
+summary(model2)
+
+#normality
+res2 <- residuals(model2)
+shapiro.test(res2)
+#qq plot
+qqnorm(res2)
+qqline(res2)
+
+#pp plot
+pp_plot <- function(res, plot_title) {
+ 
+  n <- length(res)
+ 
+  observed_prob <- ppoints(n)
+ 
+  theoretical_prob <- pnorm(
+    sort(res),
+    mean = mean(res),
+    sd = sd(res)
+  )
+ 
+  plot(
+    theoretical_prob,
+    observed_prob,
+    xlab = "Theoretical Cumulative Probabilities",
+    ylab = "Observed Cumulative Probabilities",
+    main = plot_title,
+    pch = 19
+  )
+ 
+  abline(0, 1, col = "red", lwd = 2)
+}
+pp_plot(res, "P-P Plot: Normal Errors")
+
+```
+
+```{r}
+# whether the eroors are serial correlation or autocorrelation
+dwtest(model)
+```
+
