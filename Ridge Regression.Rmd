@@ -1,0 +1,108 @@
+---
+title: "Ridge Regression"
+author: "Rgahuraam P (2648130)"
+date: "`r Sys.Date()`"
+output: html_document
+---
+## RIDGE REGRESSION
+
+```{r}
+library(readxl)
+data <- read_excel("C:/Users/raghu/OneDrive/Desktop/STUDIES/Guithub + Practical college/practicals/R programming/practise/multidata.xlsx")
+head(data)
+```
+```{r}
+dim(data)
+```
+```{r}
+str(data)
+```
+```{r}
+pairs(data[1:7])
+```
+```{r}
+library(Hmisc)
+round(cor(data),2)
+```
+## backward elimination
+```{r}
+fitall <- lm(BP~.,data)
+back <- step(fitall,direction = "backward")
+summary(back)
+```
+## multicollinearity check
+```{r}
+install.packages("car")
+```
+
+```{r}
+library(car)
+vif(back)
+```
+
+## fitting the ridge regression
+```{r}
+install.packages("glmnet")
+```
+```{r}
+library(glmnet)
+y <- data$BP
+x <- as.matrix(data[,c("Age","Weight","BSA","Dur","Pulse","Stress")])
+```
+
+```{r}
+ridge_model <- glmnet(x,y,
+                      alpha = 0,
+                      lambda = seq(0,100,0.1),
+                      standardize = TRUE)
+ridge_model
+```
+```{r}
+set.seed(123)
+```
+
+```{r}
+## cross validation of lamda to get the optimul lambda
+cv_ridge <- cv.glmnet(x,y,
+                      alpha = 0,
+                      nfolds = 10,
+                      standardize = TRUE)
+cv_ridge
+```
+```{r}
+## This extracts the minimum value of lambda
+cv_ridge$lambda.min
+```
+```{r}
+## Ridge coefficients
+coef(cv_ridge,s="lambda.min")
+```
+```{r}
+## Ridge prediction
+pred_ridge <- predict(cv_ridge,
+                      newx = x,
+                      s = "lambda.min")
+pred_ridge
+```
+```{r}
+fitted_ridge <- as.vector(pred_ridge)
+resid_ridge <- y - fitted_ridge
+```
+
+## shapiro test
+```{r}
+library(lmtest)
+shapiro.test(resid_ridge)
+qqnorm(resid_ridge)
+qqline(resid_ridge)
+```
+## residual vs fiteed
+```{r}
+plot(fitted_ridge,resid_ridge)
+abline(h=0,col="blue",lwd=2)
+```
+## ACF plot
+```{r}
+acf(resid_ridge)
+```
+

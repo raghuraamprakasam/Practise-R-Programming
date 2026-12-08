@@ -1,0 +1,108 @@
+---
+title: "General MLRM ALL test"
+author: "Rgahuraam P (2648130)"
+date: "`r Sys.Date()`"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Introduction
+## Data Description
+## Analysis
+```{r}
+library(readxl)
+data <- read_excel("C:/Users/raghu/OneDrive/Desktop/STUDIES/Guithub + Practical college/practicals/R programming/practise/All Test.xlsx")
+head(data)
+```
+```{r}
+dim(data)
+```
+```{r}
+str(data)
+```
+## Correlation Matrix
+```{r}
+library(Hmisc)
+data_cor <- data[,c("y","x1","x2","x3","x4","x5","x6","x7","x8","x9")]
+pairs(data_cor[1:10])
+round(cor(data_cor),2)
+```
+## variable selection
+```{r}
+fitstart <- lm(y~1,data = data)
+fitall <- lm(y~.,data = data)
+
+```
+
+## forward selection
+```{r}
+fwd <- step(fitstart,
+            scope = formula(fitall),
+            direction = "forward")
+summary(fwd)
+```
+## Backward elimination
+```{r}
+bwd <- step(fitall,
+            direction = "backward")
+summary(bwd)
+```
+## Stepwise 
+```{r}
+swd <- step(fitall,
+            direction = "both")
+summary(swd)
+```
+## Interpretation
+The best model chosed from the variable selection process is
+y ~ x1 + x2 + x5 + x8 + x9
+
+## Mullticollinearity check
+```{r}
+library(car)
+vif(bwd)
+```
+Therefore there is no collinearity among the independent variables.
+
+## Fitting the Model.
+```{r}
+model <- lm(y ~ x1 + x2 + x5 + x8 + x9, data = data)
+summary(model)
+```
+## Checking the assumptons of the model
+## Normality Check 
+```{r}
+res <- model$residuals
+shapiro.test(resid(model))
+qqnorm(res)
+qqline(res)
+```
+Since the p-value is greater than 0.05, we fail to reject the null hypothesis.
+Therefore, the errors follows a normal distribution.
+
+## constant variance
+```{r}
+library(lmtest)
+bptest(model)
+plot(fitted.values(model),res)
+abline(h=0,col="blue",lwd=2)
+```
+Since p-value is greater than 0.05, we fail to reject the null hypothesis.
+Therefore, the errors follow a constant variance.
+
+## Checking correlation
+```{r}
+dwtest(model)
+acf(res)
+```
+Since the p-value is greater than 0.05, we fail to reject the null hypothesis.
+Therefore, we can conclude that the errors are not correlated among each others.
+
+## Conclusion
+After the variable selection process, the best model which we chose is 
+y ~ x1 + x2 + x5 + x8 + x9.
+After checking the mullticollinearity test, we can conclude that there exists no mullticollinearity among the independent variables.
+After checking all the assumption of the erros, we can conclude that the assumption of errors are not violated, i.e The errors are following normal distribution and following a constant variance and are not correlated among each other.

@@ -1,0 +1,54 @@
+---
+title: "Weighted least square"
+author: "Rgahuraam P (2648130)"
+date: "`r Sys.Date()`"
+output: word_document
+---
+
+```{r}
+data("trees")
+help(data)
+head(trees)
+```
+```{r}
+plot(Volume ~ Girth,
+     data = trees,
+     pch = 19,
+     main = "Volume vs Girth")
+```
+```{r}
+library(lmtest)
+model_ols <- lm(Volume ~ Girth, data = trees) 
+summary(model_ols)
+```
+## checking the asumption
+```{r}
+bptest(model_ols)
+shapiro.test(resid(model_ols))
+dwtest(model_ols)
+```
+constatnt variance is violated
+doing the weighted least square method
+finding the square of the residual
+```{r}
+sq_res <- resid(model_ols)^2
+## fittimg the square model to the fitted model
+var_model <- lm(sq_res ~ (fitted(model_ols)))
+var_est <- (predict(var_model))
+weight <- 1/var_est
+## fitting the model using weight
+model_wls <- lm(Volume ~ Girth, data = trees, weights = weight)
+summary(model_wls)
+```
+## again checking the assumpyion
+```{r}
+shapiro.test(resid(model_wls))
+qqnorm(resid(model_wls))
+qqline(resid(model_wls))
+bptest(model_wls)
+## for weightes least sqaure dw test will not work so use acf plot
+##dwtest(model_wls)
+acf(resid(model_wls))
+
+```
+

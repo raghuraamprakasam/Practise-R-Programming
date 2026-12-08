@@ -1,0 +1,39 @@
+---
+title: "Non linear regression model"
+author: "Rgahuraam P (2648130)"
+date: "`r Sys.Date()`"
+output: word_document
+---
+attach(pressure)
+```{r}
+data("pressure")
+head(pressure)
+```
+
+```{r}
+cor(pressure$temperature,pressure$pressure)
+```
+
+```{r}
+plot(pressure ~ temperature,
+     data = pressure,
+     pch = 19,
+     main = "Temperature vs Pressure")
+
+```
+## it is non linear 
+```{r}
+non_model <- nls(pressure$pressure ~ a*exp(b*temperature),start = list(a=0.0002,b=0.05))
+summary(non_model)
+```
+```{r}
+library(lmtest)
+shapiro.test(resid(non_model))
+qqnorm(resid(non_model))
+qqline(resid(non_model))
+
+## bp test and dw test will not work so use the plots isntead
+plot(resid(non_model),fitted.values(non_model))
+acf(resid(non_model))
+```
+

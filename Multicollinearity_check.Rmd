@@ -1,0 +1,59 @@
+---
+title: "Mullticollinearity"
+author: "Rgahuraam P (2648130)"
+date: "`r Sys.Date()`"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+## MULLTICOLLINEARITY
+```{r}
+library(readxl)
+multidata <- read_excel("C:/Users/raghu/OneDrive/Desktop/STUDIES/Guithub + Practical college/practicals/R programming/practise/multidata.xlsx")
+View(multidata)
+```
+
+## CORRELATION MATRIX
+```{r}
+
+library(Hmisc)
+pairs(multidata[1:7])
+round(cor(multidata),2) #correlation matrix
+
+```
+
+## VARIABLE SELECTION
+```{r}
+
+reg<-lm(BP~.,multidata)
+fitstart=lm(BP~1,multidata)
+fitall=lm(BP~.,multidata)
+
+```
+
+## BACKWARD
+```{r}
+back<- step(fitall, direction = "backward")
+```
+
+## CHECKING WHICH VARIABLE TO REMOVE
+```{r}
+install.packages("car")
+library(car)
+vif(back)
+```
+##Removing BSA
+```{r}
+reg2<- lm(BP ~Age+Weight+Pulse+Stress+Dur,multidata)
+summary(reg2)
+back2<-step(reg2,direction = "backward")
+
+```
+## AGAIN CHECKING THE VIF
+```{r}
+vif(back2)
+```
+
+

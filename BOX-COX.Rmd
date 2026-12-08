@@ -1,0 +1,68 @@
+---
+title: "BOX-COX"
+author: "Rgahuraam P (2648130)"
+date: "`r Sys.Date()`"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Fitting the original model
+```{r}
+install.packages("MASS")
+```
+```{r}
+library(MASS)
+data=Cars93
+head(data)
+```
+```{r}
+fitstart<-lm(Price~1,data=Cars93)
+fitall<-lm(Price~EngineSize+Horsepower+Weight,data=Cars93)
+fwd<-step(fitstart,scope=formula(fitall),direction="forward")
+summary(fwd)
+```
+```{r}
+shapiro.test(resid(fwd))
+library(lmtest)
+bptest(fwd)
+dwtest(fwd)
+```
+## since my normality and constant variance are violating we are going to use BOX-COX transformation.
+```{r}
+bc <- boxcox(fwd,lambda=seq(-5,5,0.1),plotit=TRUE)
+lambda<-bc$x[which.max(bc$y)]
+Price_new <- (Cars93$Price^lambda -1)/lambda
+
+fitallnew<-lm(Price_new~Horsepower+Weight+EngineSize,data=Cars93)
+
+fitstartnew<-lm(Price_new~1,data=Cars93)
+
+fwdnew<-step(fitstartnew,scope=formula(fitallnew),direction="forward")
+summary(fwdnew)
+```
+
+```{r}
+shapiro.test(resid(fwdnew))
+bptest(fwdnew)
+dwtest(fwdnew)
+```
+```{r}
+library(car)
+vif(fwdnew)
+```
+```{r}
+fitstart1<-lm((Price)^-1~1,data=Cars93)
+fitall1<-lm((Price)^-1~Horsepower+Weight+EngineSize,data=Cars93)
+fwd2<-step(fitstart1,scope=formula(fitall1),direction="forward")
+summary(fwd2)
+bptest(fwd2)
+dwtest(fwd2)
+shapiro.test(resid(fwd2))
+```
+```{r}
+vif(fwd2)
+```
+

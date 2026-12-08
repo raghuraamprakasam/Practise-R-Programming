@@ -1,0 +1,95 @@
+---
+title: "CAT1"
+author: "Sana Treesa"
+date: "2026-10-29"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(readxl)
+
+library(Hmisc)
+
+```
+
+```{r}
+install.packages("ISLR")
+library(ISLR)
+```
+
+```{r}
+data("Auto")
+head(Auto)
+View(Auto)
+```
+```{r}
+dim(Auto)
+str(Auto)
+```
+```{r}
+y<- Auto$horsepower
+x1<- Auto$cylinders
+x2 <- Auto$displacement
+x3 <-Auto$mpg
+x4 <- Auto$weight
+x5 <- Auto$acceleration
+x6 <- Auto$year
+data_cor <- Auto[, c("horsepower", "cylinders", "displacement", "mpg", "weight", "acceleration", "year")]
+pairs(data_cor[1:7])
+round(cor(data_cor),2)
+```
+```{r}
+cor_result <- rcorr(as.matrix(data_cor))
+cor_result$r
+cor_result$P
+```
+```{r}
+model <- lm(y~x1+x2+x3+x4+x5+x6, data=Auto)
+summary(model)
+```
+```{r}
+qt(0.975, df=385)
+```
+
+
+```{r}
+fitstart <- lm(horsepower ~ 1, data=Auto)
+fitstart
+
+full <- lm(horsepower~x1+x2+x3+x4+x5+x6, data=Auto)
+```
+```{r}
+#forward selection
+fwd <- step(fitstart, scope=formula(full), direction="forward")
+summary(fwd)
+```
+```{r}
+#backward
+back <- step(full, direction="backward")
+summary(back)
+```
+```{r}
+#stepwise
+step <- step(full, direction="both")
+summary(step)
+```
+```{r}
+best_model <- lm(y~x1+x2+x4+x5+x6, data=Auto)
+new <- data.frame(x1=3, x2=5, x4=5, x5=5, x6=2)
+pred <- predict(best_model, new, interval="prediction", level=0.95)
+pred
+```
+
+
+```{r}
+best_model <- lm(y~x1+x2+x4+x5+x6, data=Auto)
+summary(best_model)
+
+confint(best_model, level=0.95)
+```
+
+
